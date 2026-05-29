@@ -1,6 +1,6 @@
 [build]
   command = "node scripts/set-env.js && ng build"
-  publish = "dist/dietalight"
+  publish = "dist/dietalight/browser"
 
 [[redirects]]
   from = "/*"
