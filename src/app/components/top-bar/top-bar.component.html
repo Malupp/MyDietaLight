@@ -1,0 +1,126 @@
+<header class="top-bar">
+  <div class="logo">MyDietaLight</div>
+
+  <div class="search-wrapper" *ngIf="isLoggedIn">
+    <input
+      type="text"
+      [(ngModel)]="searchQuery"
+      (input)="onSearchInput()"
+      placeholder="Cerca alimenti..."
+      class="search-input"
+    />
+    <button class="search-clear" *ngIf="searchQuery" (click)="closeSearch()">✕</button>
+
+    <div class="search-dropdown" *ngIf="showSearch && searchResults.length > 0">
+      <div class="search-meta">
+        <div class="search-meta-left">
+          <span class="search-day-label">Aggiungi a:</span>
+          <select [(ngModel)]="selectedDay" class="search-day-select">
+            <option *ngFor="let d of days" [ngValue]="d">{{ d }}</option>
+          </select>
+          <select [(ngModel)]="selectedCategory" class="search-cat-select">
+            <option *ngFor="let c of categories" [ngValue]="c">{{ c }}</option>
+          </select>
+        </div>
+        <div class="compare-actions" *ngIf="compareList.length >= 1">
+          <button class="btn-compare" (click)="showCompare = !showCompare">
+            ⚖️ Confronta ({{ compareList.length }})
+          </button>
+          <button class="btn-compare-clear" (click)="compareList = []; showCompare = false">✕</button>
+        </div>
+      </div>
+
+      <ul class="search-results">
+        <li *ngFor="let item of searchResults" class="search-result-item">
+          <div class="result-info">
+            <span class="result-name">{{ item.name }}</span>
+            <span class="result-macros">
+              {{ item.energy_kcal }} kcal · P {{ item.proteins_g | number : '1.1-1' }}g · C {{ item.carbohydrates_g | number : '1.1-1' }}g · G {{ item.fat_g | number : '1.1-1' }}g
+            </span>
+          </div>
+          <div class="result-actions">
+            <button class="btn-add-food" (click)="addToPlan(item)" title="Aggiungi al piano">+ Aggiungi</button>
+            <button class="btn-compare-food" [class.active]="isInCompare(item)" (click)="toggleCompare(item)" title="Confronta">⚖️</button>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="search-dropdown search-loading" *ngIf="searchLoading">
+      <div class="search-spinner">Ricerca in corso...</div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <div class="avatar-wrapper" *ngIf="isLoggedIn; else loginBtn">
+      <div class="avatar" (click)="toggleDropdown()" tabindex="0" (keydown.escape)="closeDropdown()">
+        {{ getUserInitials() }}
+      </div>
+      <div class="dropdown" *ngIf="showDropdown">
+        <div class="dropdown-user-info" *ngIf="currentUser">
+          <span class="user-name">{{ currentUser.displayName || currentUser.email }}</span>
+          <span class="user-email">{{ currentUser.email }}</span>
+        </div>
+        <div class="dropdown-divider" *ngIf="currentUser"></div>
+        <button class="dropdown-item" (click)="goToSettings()">
+          <span class="icon">👤</span> Il Mio Profilo
+        </button>
+        <button class="dropdown-item" (click)="goToSettings()">
+          <span class="icon">⚙️</span> Impostazioni
+        </button>
+        <button class="dropdown-item dark-toggle" (click)="toggleDarkMode()">
+          <span><span class="icon">🌙</span> Modalità Notturna</span>
+          <span class="toggle-switch" [class.active]="isDarkMode"></span>
+        </button>
+        <div class="dropdown-divider"></div>
+        <button class="dropdown-item logout" (click)="logout()">
+          <span class="icon">🚪</span> Esci
+        </button>
+      </div>
+    </div>
+    <ng-template #loginBtn>
+      <button class="btn-login" routerLink="/login">Accedi</button>
+    </ng-template>
+  </div>
+</header>
+
+<!-- Compare Overlay -->
+<div class="compare-overlay" *ngIf="showCompare && compareList.length >= 2" (click)="showCompare = false">
+  <div class="compare-panel" (click)="$event.stopPropagation()">
+    <div class="compare-header">
+      <h3>⚖️ Confronto Alimenti</h3>
+      <button class="compare-close" (click)="closeCompare()">✕</button>
+    </div>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th></th>
+          <th *ngFor="let food of compareList">{{ food.name }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="compare-label">Calorie</td>
+          <td *ngFor="let food of compareList" class="compare-value">{{ getCompareMacro(food, 'energy_kcal') }} kcal</td>
+        </tr>
+        <tr>
+          <td class="compare-label">Proteine</td>
+          <td *ngFor="let food of compareList" class="compare-value">{{ getCompareMacro(food, 'proteins_g') }}g</td>
+        </tr>
+        <tr>
+          <td class="compare-label">Carboidrati</td>
+          <td *ngFor="let food of compareList" class="compare-value">{{ getCompareMacro(food, 'carbohydrates_g') }}g</td>
+        </tr>
+        <tr>
+          <td class="compare-label">Grassi</td>
+          <td *ngFor="let food of compareList" class="compare-value">{{ getCompareMacro(food, 'fat_g') }}g</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="compare-footer">
+      <button *ngFor="let food of compareList" class="btn-add-compare" (click)="addToPlan(food); closeCompare()">
+        + Aggiungi {{ food.name }} al piano
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,18 @@
+<aside class="sidebar">
+  <div class="brand">
+    <h2>MyDietaLight</h2>
+    <p>Gestione Dieta Moderna</p>
+  </div>
+  <nav>
+    <a class="nav-item" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+      <span class="icon">⊞</span> Dashboard
+    </a>
+    <a class="nav-item" routerLink="/meals" routerLinkActive="active">
+      <span class="icon">🍴</span> I Miei Pasti
+    </a>
+    <a class="nav-item" routerLink="/settings" routerLinkActive="active">
+      <span class="icon">⚙️</span> Impostazioni
+    </a>
+  </nav>
+  <button class="new-plan-btn" (click)="onNewPlan()">+ Nuovo Piano</button>
+</aside>

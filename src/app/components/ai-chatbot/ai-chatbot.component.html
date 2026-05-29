@@ -1,0 +1,40 @@
+<div class="chatbot-container" [class.collapsed]="isCollapsed">
+  <div class="chatbot-header" (click)="toggleChat()">
+    <span class="header-icon">🤖</span>
+    <span class="header-title">Assistente Nutrizionale AI</span>
+    <div class="header-actions">
+      <button class="settings-btn" (click)="toggleSettings(); $event.stopPropagation()" title="Impostazioni AI">⚙️</button>
+      <button class="toggle-btn">{{ isCollapsed ? '▲' : '▼' }}</button>
+    </div>
+  </div>
+
+  <div class="chatbot-body" *ngIf="!isCollapsed">
+    <div class="messages">
+      <div *ngFor="let msg of messages" class="message" [class.user]="msg.role === 'user'" [class.bot]="msg.role === 'bot'">
+        <div class="bubble">{{ msg.text }}</div>
+      </div>
+      <div class="message bot" *ngIf="isLoading">
+        <div class="bubble loading">Sto pensando...</div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <input
+        type="text"
+        [(ngModel)]="userInput"
+        (keyup.enter)="sendMessage()"
+        placeholder="Chiedi consigli sui pasti..."
+        [disabled]="isLoading"
+      />
+      <button class="send-btn" (click)="sendMessage()" [disabled]="isLoading || !userInput.trim()">Invia</button>
+    </div>
+
+    <div class="quick-actions">
+      <button class="quick-btn" (click)="quickAsk('colazione')" [disabled]="isLoading">🌅 Colazione</button>
+      <button class="quick-btn" (click)="quickAsk('pranzo')" [disabled]="isLoading">🍝 Pranzo</button>
+      <button class="quick-btn" (click)="quickAsk('cena')" [disabled]="isLoading">🌙 Cena</button>
+      <button class="quick-btn" (click)="quickAsk('confronto')" [disabled]="isLoading">⚖️ Confronto</button>
+      <button class="quick-btn" (click)="quickAsk('dosi')" [disabled]="isLoading">📊 Dosi</button>
+    </div>
+  </div>
+</div>

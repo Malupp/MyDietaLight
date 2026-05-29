@@ -1,0 +1,10 @@
+<div class="meal-card">
+  <div class="category">{{ meal.category | uppercase }}</div>
+  <div class="name">{{ meal.foodItem.name }}</div>
+  <div class="row">
+    <input type="number" [(ngModel)]="quantity" (change)="onQuantityChange()" min="0" step="1" />
+    <button class="unit-btn" (click)="onUnitToggle()" title="Cambia unità">{{ meal.unit }}</button>
+    <span class="kcal">{{ kcal }} kcal</span>
+  </div>
+  <button class="remove" (click)="onRemove()" title="Rimuovi">×</button>
+</div>

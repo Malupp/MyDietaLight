@@ -1,0 +1,118 @@
+<div class="settings-page">
+  <div class="page-header">
+    <div class="titles">
+      <h1>Impostazioni</h1>
+      <p>Personalizza la tua esperienza su MyDietaLight.</p>
+    </div>
+  </div>
+
+  <!-- Account Section -->
+  <div class="settings-section" *ngIf="authService.currentUser$ | async as user">
+    <h2>Il Mio Account</h2>
+    <div class="account-card">
+      <div class="account-avatar">{{ user.displayName ? user.displayName[0].toUpperCase() : (user.email ? user.email[0].toUpperCase() : '?') }}</div>
+      <div class="account-info">
+        <span class="account-name">{{ user.displayName || 'Utente' }}</span>
+        <span class="account-email">{{ user.email }}</span>
+      </div>
+      <button class="btn-danger" (click)="logout()">Esci dall'account</button>
+    </div>
+  </div>
+
+  <!-- Appearance -->
+  <div class="settings-section">
+    <h2>Aspetto</h2>
+    <div class="setting-row">
+      <div class="setting-info">
+        <h3>Modalità Notturna</h3>
+        <p>Passa al tema scuro per ridurre l'affaticamento degli occhi.</p>
+      </div>
+      <div class="toggle-switch" [class.active]="isDarkMode" (click)="toggleDarkMode()">
+        <div class="toggle-knob"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Provider Settings -->
+  <div class="settings-section">
+    <h2>Assistente AI</h2>
+    <p class="section-desc">
+      Configura uno o più provider AI per il chatbot nutrizionale. 
+      Se il primo fallisce, il sistema passa automaticamente al successivo.
+    </p>
+
+    <div *ngFor="let p of providers" class="provider-card">
+      <div class="provider-header">
+        <label class="provider-toggle">
+          <input type="checkbox" [(ngModel)]="p.enabled" />
+          <span class="provider-badge" [class]="'badge-' + p.id">{{ p.label }}</span>
+        </label>
+        <span class="provider-status" [class.active]="p.enabled && !!p.apiKey">
+          {{ p.enabled && p.apiKey ? 'Configurato' : 'Non configurato' }}
+        </span>
+      </div>
+
+      <div class="provider-fields" *ngIf="p.enabled">
+        <div class="field-group">
+          <label>API Key {{ p.label }}</label>
+          <div class="input-with-toggle">
+            <input
+              [type]="showApiKey[p.id] ? 'text' : 'password'"
+              [(ngModel)]="p.apiKey"
+              [placeholder]="p.id === 'gemini' ? 'AIza...' : 'gsk_...'"
+            />
+            <button class="toggle-visibility" (click)="toggleApiKeyVisibility(p.id)">
+              {{ showApiKey[p.id] ? 'Nascondi' : 'Mostra' }}
+            </button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Modello</label>
+          <input type="text" [(ngModel)]="p.model" [placeholder]="p.id === 'gemini' ? 'gemini-2.0-flash' : 'llama-3.3-70b-versatile'" />
+        </div>
+        <div class="provider-help">
+          <span>{{ getProviderHelp(p.id).hint }}</span>
+          <a [href]="getProviderHelp(p.id).url" target="_blank">Ottieni una key su {{ getProviderHelp(p.id).label }} →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="save-row">
+      <button class="btn-save" (click)="saveProviders()">Salva Impostazioni AI</button>
+      <span class="save-message" *ngIf="saveMessage">{{ saveMessage }}</span>
+    </div>
+
+    <div class="info-box">
+      <h4>Come funzionano i provider AI?</h4>
+      <ul>
+        <li><strong>Gemini</strong> (Google) — Gratuito, 15 richieste/minuto. Modello veloce e preciso per consigli nutrizionali.</li>
+        <li><strong>Groq</strong> — Gratuito, 30 richieste/minuto. Molto veloce, usa modelli open-source come Llama.</li>
+        <li>Se configuri entrambi, il sistema prova prima Gemini. Se Gemini non risponde (es. limite raggiunto), passa automaticamente a Groq.</li>
+        <li>Senza nessuna API key, puoi comunque cercare alimenti su Open Food Facts nel chatbot.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Data Management -->
+  <div class="settings-section">
+    <h2>Gestione Dati</h2>
+    <div class="setting-row">
+      <div class="setting-info">
+        <h3>Esporta Piano</h3>
+        <p>Scarica il tuo piano settimanale come file di testo.</p>
+      </div>
+      <div class="setting-actions">
+        <button class="btn-outline" (click)="exportData()">Esporta</button>
+      </div>
+    </div>
+    <div class="setting-row danger">
+      <div class="setting-info">
+        <h3>Reset Piano</h3>
+        <p>Elimina tutti i pasti dal tuo piano settimanale. Questa azione è irreversibile.</p>
+      </div>
+      <div class="setting-actions">
+        <button class="btn-danger" (click)="resetData()">Reset</button>
+      </div>
+    </div>
+  </div>
+</div>

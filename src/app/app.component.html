@@ -1,0 +1,17 @@
+<div class="app-layout" *ngIf="isLoggedIn; else authLayout">
+  <app-sidebar (newPlan)="onResetPlan()"></app-sidebar>
+
+  <div class="main-area">
+    <app-top-bar (darkModeToggle)="onDarkModeToggle($event)"></app-top-bar>
+
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>
+
+<ng-template #authLayout>
+  <router-outlet></router-outlet>
+</ng-template>
+
+<app-ai-chatbot *ngIf="isLoggedIn"></app-ai-chatbot>

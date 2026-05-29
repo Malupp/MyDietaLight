@@ -1,0 +1,37 @@
+.daily-goal {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 1rem;
+  padding: 1rem;
+  text-align: center;
+  margin-top: auto;
+  transition: transform 0.2s;
+}
+
+.label {
+  font-size: 0.65rem;
+  color: #6b7280;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 0.25rem;
+}
+
+.value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #111827;
+  line-height: 1;
+}
+
+.macros {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  font-size: 0.7rem;
+  color: #6b7280;
+}
+
+.macros span strong {
+  color: #059669;
+}

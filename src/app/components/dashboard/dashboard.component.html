@@ -1,0 +1,145 @@
+<div class="dashboard">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="titles">
+      <h1>Piano Settimanale</h1>
+      <p>Monitora i tuoi obiettivi nutrizionali e i progressi giornalieri.</p>
+    </div>
+  </div>
+
+  <!-- Day Tabs -->
+  <div class="day-tabs">
+    <button
+      *ngFor="let day of days"
+      class="day-tab"
+      [class.active]="day === activeDay"
+      (click)="setActiveDay(day)"
+    >
+      {{ day }}
+    </button>
+  </div>
+
+  <!-- Day Summary Cards -->
+  <div class="summary-cards">
+    <div class="card calories">
+      <div class="card-icon">🔥</div>
+      <div class="card-content">
+        <span class="card-label">Calorie</span>
+        <span class="card-value">{{ totals[activeDay].calories || 0 }}</span>
+        <span class="card-unit">kcal</span>
+      </div>
+    </div>
+    <div class="card carbs">
+      <div class="card-icon">🌾</div>
+      <div class="card-content">
+        <span class="card-label">Carboidrati</span>
+        <span class="card-value">{{ totals[activeDay].carbs || 0 }}</span>
+        <span class="card-unit">g</span>
+      </div>
+    </div>
+    <div class="card proteins">
+      <div class="card-icon">🥩</div>
+      <div class="card-content">
+        <span class="card-label">Proteine</span>
+        <span class="card-value">{{ totals[activeDay].proteins || 0 }}</span>
+        <span class="card-unit">g</span>
+      </div>
+    </div>
+    <div class="card fat">
+      <div class="card-icon">🫒</div>
+      <div class="card-content">
+        <span class="card-label">Grassi</span>
+        <span class="card-value">{{ totals[activeDay].fat || 0 }}</span>
+        <span class="card-unit">g</span>
+      </div>
+    </div>
+    <div class="card meals">
+      <div class="card-icon">🍽️</div>
+      <div class="card-content">
+        <span class="card-label">Pasti</span>
+        <span class="card-value">{{ getDayTotalMeals(activeDay) }}</span>
+        <span class="card-unit">pasti</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Meals Table -->
+  <div class="table-container">
+    <table class="meals-table">
+      <thead>
+        <tr>
+          <th>Categoria</th>
+          <th>Alimento</th>
+          <th>Quantità</th>
+          <th>Calorie</th>
+          <th>Carboidrati</th>
+          <th>Proteine</th>
+          <th>Grassi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let meal of plan[activeDay]" class="meal-row">
+          <td><span class="category-badge">{{ meal.category }}</span></td>
+          <td class="food-name">{{ meal.foodItem.name }}</td>
+          <td>
+            <span class="quantity-cell">
+              {{ meal.quantity }}{{ getMealUnit(meal) }}
+              <button class="unit-toggle-small" (click)="onToggleUnit(activeDay, meal.id)">{{ getMealUnit(meal) === 'g' ? 'ml' : 'g' }}</button>
+            </span>
+          </td>
+          <td>{{ getMealKcal(meal) }} kcal</td>
+          <td>{{ getMealMacro(meal, 'carbohydrates_g') }}g</td>
+          <td>{{ getMealMacro(meal, 'proteins_g') }}g</td>
+          <td>{{ getMealMacro(meal, 'fat_g') }}g</td>
+        </tr>
+        <tr *ngIf="!plan[activeDay] || plan[activeDay].length === 0" class="empty-row">
+          <td colspan="7">
+            <div class="empty-state">
+              <span class="empty-icon">🍽️</span>
+              <p>Nessun pasto programmato per {{ activeDay }}</p>
+              <p class="empty-hint">Clicca su "I Miei Pasti" per aggiungere alimenti</p>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot *ngIf="plan[activeDay] && plan[activeDay].length > 0">
+        <tr>
+          <td colspan="3" class="total-label">TOTALE {{ activeDay | uppercase }}</td>
+          <td class="total-value">{{ totals[activeDay].calories || 0 }} kcal</td>
+          <td class="total-value">{{ totals[activeDay].carbs || 0 }}g</td>
+          <td class="total-value">{{ totals[activeDay].proteins || 0 }}g</td>
+          <td class="total-value">{{ totals[activeDay].fat || 0 }}g</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- Bottom Widgets -->
+  <div class="bottom-widgets">
+    <div class="widget">
+      <div class="widget-icon teal">💧</div>
+      <div class="widget-content">
+        <h4>Idratazione</h4>
+        <div class="water-input">
+          <input type="number" [(ngModel)]="waterIntake" (ngModelChange)="onWaterChange()" min="0" max="5000" step="250" />
+          <span>ml / {{ waterGoal }}ml</span>
+        </div>
+        <div class="progress-bar"><div class="fill" [style.width.%]="(waterIntake / waterGoal) * 100"></div></div>
+      </div>
+    </div>
+    <div class="widget">
+      <div class="widget-icon gray">💡</div>
+      <div class="widget-content">
+        <h4>Consiglio del giorno</h4>
+        <p>{{ nutritionTip }}</p>
+      </div>
+    </div>
+    <div class="widget">
+      <div class="widget-icon orange">⚡</div>
+      <div class="widget-content">
+        <h4>Prossimo Allenamento</h4>
+        <input type="text" [(ngModel)]="workoutInfo" (ngModelChange)="onWorkoutChange()" placeholder="Es: HIIT alle 18:30" />
+      </div>
+    </div>
+  </div>
+</div>

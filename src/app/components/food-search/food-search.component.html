@@ -1,0 +1,11 @@
+<div class="search-box">
+  <input type="text" [(ngModel)]="query" (input)="onSearch()" placeholder="Cerca su Open Food Facts..." />
+  <div class="status" *ngIf="loading$ | async">Caricamento...</div>
+  <div class="status error" *ngIf="error$ | async as err">{{ err }}</div>
+  <ul class="results" *ngIf="results$ | async as results">
+    <li *ngFor="let item of results" (click)="select(item)">
+      <strong>{{ item.name }}</strong>
+      <span>{{ item.energy_kcal }} kcal/100g</span>
+    </li>
+  </ul>
+</div>

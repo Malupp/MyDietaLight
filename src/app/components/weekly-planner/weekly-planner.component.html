@@ -1,0 +1,40 @@
+<div class="planner-wrapper">
+  <div class="day-tabs">
+    <button
+      *ngFor="let day of days"
+      class="day-tab"
+      [class.active]="day === activeDay"
+      (click)="setActiveDay(day)"
+    >
+      {{ day }}
+    </button>
+  </div>
+
+  <div class="columns-scroll">
+    <div
+      class="day-column"
+      *ngFor="let day of days"
+      [class.active]="day === activeDay"
+    >
+      <div class="meals-stack">
+        <ng-container *ngIf="plan[day]?.length; else emptyDay">
+              <app-meal-card
+                *ngFor="let meal of plan[day]; trackBy: trackByMealId"
+                [meal]="meal"
+                (remove)="onRemove(day, $event)"
+                (edit)="onEdit(day, $event.mealId, $event.quantity)"
+                (unitToggle)="onToggleUnit(day, $event)"
+              ></app-meal-card>
+        </ng-container>
+
+        <ng-template #emptyDay>
+          <div class="empty-card" (click)="onAdd(day, 'Colazione')">
+            <p>Clicca per aggiungere pasti</p>
+          </div>
+        </ng-template>
+
+        <app-nutrition-summary [totals]="totals[day]"></app-nutrition-summary>
+      </div>
+    </div>
+  </div>
+</div>

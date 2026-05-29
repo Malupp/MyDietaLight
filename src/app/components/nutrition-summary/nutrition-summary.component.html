@@ -1,0 +1,9 @@
+<div class="daily-goal" *ngIf="totals">
+  <div class="label">OBIETTIVO GIORNALIERO</div>
+  <div class="value">{{ totals.calories }}</div>
+  <div class="macros">
+    <span><strong>{{ totals.carbs }}g</strong> carboidrati</span>
+    <span><strong>{{ totals.proteins }}g</strong> proteine</span>
+    <span><strong>{{ totals.fat }}g</strong> grassi</span>
+  </div>
+</div>

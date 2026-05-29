@@ -1,0 +1,108 @@
+<div class="my-meals">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="titles">
+      <h1>I Miei Pasti</h1>
+      <p>Gestisci e aggiungi alimenti al tuo piano settimanale.</p>
+    </div>
+    <div class="actions">
+      <button class="btn-outline" (click)="resetPlan()">Reset Piano</button>
+      <button class="btn-primary" (click)="exportPDF()">Esporta PDF</button>
+    </div>
+  </div>
+
+  <!-- Day Tabs -->
+  <div class="day-tabs">
+    <button
+      *ngFor="let day of days"
+      class="day-tab"
+      [class.active]="day === activeDay"
+      (click)="setActiveDay(day)"
+    >
+      {{ day }}
+    </button>
+  </div>
+
+  <!-- Meals Grid by Category -->
+  <div class="meals-grid">
+    <div class="category-section" *ngFor="let category of categories">
+      <div class="category-header">
+        <h3>{{ category }}</h3>
+        <button class="btn-add" (click)="openAddMeal(activeDay, category)">+ Aggiungi</button>
+      </div>
+
+      <div class="meal-cards">
+        <div class="meal-card" *ngFor="let meal of getMealsByCategory(activeDay, category)">
+          <div class="meal-header">
+            <span class="category-label">{{ meal.category }}</span>
+            <button class="btn-remove" (click)="onRemoveMeal(activeDay, meal.id)" title="Rimuovi">×</button>
+          </div>
+          <h4 class="meal-name">{{ meal.foodItem.name }}</h4>
+          <div class="meal-edit">
+            <label>Quantità:</label>
+            <input type="number" [ngModel]="meal.quantity" (change)="onEditMeal(activeDay, meal.id, $any($event.target).value)" min="0" step="10" />
+            <button class="unit-toggle" (click)="toggleUnit(meal)">{{ meal.unit }}</button>
+          </div>
+          <div class="meal-macros">
+            <div class="macro">
+              <span class="macro-value">{{ getMealKcal(meal) }}</span>
+              <span class="macro-label">kcal</span>
+            </div>
+            <div class="macro">
+              <span class="macro-value">{{ getMealMacro(meal, 'proteins_g') }}g</span>
+              <span class="macro-label">proteine</span>
+            </div>
+            <div class="macro">
+              <span class="macro-value">{{ getMealMacro(meal, 'carbohydrates_g') }}g</span>
+              <span class="macro-label">carboidrati</span>
+            </div>
+            <div class="macro">
+              <span class="macro-value">{{ getMealMacro(meal, 'fat_g') }}g</span>
+              <span class="macro-label">grassi</span>
+            </div>
+          </div>
+          <a [href]="getFoodFactUrl(meal)" target="_blank" class="food-link">
+            Vedi su Open Food Facts →
+          </a>
+        </div>
+
+        <div class="empty-card" *ngIf="getMealsByCategory(activeDay, category).length === 0" (click)="openAddMeal(activeDay, category)">
+          <span class="empty-icon">+</span>
+          <p>Aggiungi {{ category | lowercase }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day Totals -->
+  <div class="day-totals" *ngIf="totals[activeDay]">
+    <h3>Totale {{ activeDay }}</h3>
+    <div class="totals-grid">
+      <div class="total-item">
+        <span class="total-value">{{ totals[activeDay].calories }}</span>
+        <span class="total-label">kcal</span>
+      </div>
+      <div class="total-item">
+        <span class="total-value">{{ totals[activeDay].carbs }}g</span>
+        <span class="total-label">carboidrati</span>
+      </div>
+      <div class="total-item">
+        <span class="total-value">{{ totals[activeDay].proteins }}g</span>
+        <span class="total-label">proteine</span>
+      </div>
+      <div class="total-item">
+        <span class="total-value">{{ totals[activeDay].fat }}g</span>
+        <span class="total-label">grassi</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2>Aggiungi pasto — {{ selectedDay }} ({{ selectedCategory }})</h2>
+      <app-food-search (foodSelected)="onFoodSelected($event)"></app-food-search>
+      <button class="close" (click)="closeModal()">Chiudi</button>
+    </div>
+  </div>
+</div>
