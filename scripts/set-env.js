@@ -1,10 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const targetPath = path.join(__dirname, '..', 'src', 'environments', 'environment.prod.ts');
-
-const env = {
-  production: true,
+const envData = {
+  production: false,
   firebase: {
     apiKey: process.env.FIREBASE_API_KEY || '',
     authDomain: process.env.FIREBASE_AUTH_DOMAIN || '',
@@ -15,7 +13,17 @@ const env = {
   }
 };
 
-const content = `export const environment = ${JSON.stringify(env, null, 2)};\n`;
+const prodData = { ...envData, production: true };
 
-fs.writeFileSync(targetPath, content, 'utf8');
-console.log(`Generated ${targetPath}`);
+const content = (data) => `export const environment = ${JSON.stringify(data, null, 2)};\n`;
+
+const envDir = path.join(__dirname, '..', 'src', 'environments');
+
+const envPath = path.join(envDir, 'environment.ts');
+const prodPath = path.join(envDir, 'environment.prod.ts');
+
+fs.writeFileSync(envPath, content(envData), 'utf8');
+console.log(`Generated ${envPath}`);
+
+fs.writeFileSync(prodPath, content(prodData), 'utf8');
+console.log(`Generated ${prodPath}`);
