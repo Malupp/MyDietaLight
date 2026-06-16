@@ -43,22 +43,25 @@ export class AiService {
     const oldKey = localStorage.getItem('dietalight_ai_key') || '';
     const oldModel = localStorage.getItem('dietalight_ai_model') || 'gemini-2.0-flash';
 
+    const groqKey = '';
+    const geminiKey = oldKey;
+
     return [
-      {
-        id: 'gemini',
-        label: 'Gemini',
-        apiKey: oldKey,
-        model: oldModel,
-        enabled: !!oldKey,
-        baseUrl: 'https://generativelanguage.googleapis.com/v1beta/models'
-      },
       {
         id: 'groq',
         label: 'Groq',
-        apiKey: '',
+        apiKey: groqKey,
         model: 'llama-3.3-70b-versatile',
-        enabled: false,
+        enabled: !!groqKey,
         baseUrl: 'https://api.groq.com/openai/v1/chat/completions'
+      },
+      {
+        id: 'gemini',
+        label: 'Gemini',
+        apiKey: geminiKey,
+        model: oldModel,
+        enabled: !!geminiKey,
+        baseUrl: 'https://generativelanguage.googleapis.com/v1beta/models'
       }
     ];
   }
@@ -137,16 +140,18 @@ export class AiService {
   }
 
   private sendGemini(provider: ProviderConfig, messages: AiMessage[], foodContext?: string): Observable<string> {
+    const isRecipeRequest = messages.some(m => m.content.includes('Genera 3 ricette') || m.content.includes('RISPONDI SOLO CON IL JSON'));
     const systemPrompt = `Sei MyDietaLight, un assistente nutrizionale esperto e amichevole.
 
 Regole:
 - Rispondi SEMPRE in italiano
-- Sii conciso ma informativo (max 150 parole)
+- Sii conciso ma informativo (max 150 parole per chat, max 4000 token per ricette)
 - Usa emoji per rendere la risposta più piacevole
 - Se ti vengono forniti dati nutrizionali, usali per dare consigli specifici
 - Suggerisci porzioni ragionevoli quando appropriato
 - Non dare consigli medici, solo suggerimenti nutrizionali generali
-- Formatta la risposta in modo chiaro con elenchi puntati se necessario`;
+- Formatta la risposta in modo chiaro con elenchi puntati se necessario
+- Quando ti viene chiesto JSON, rispondi SOLO con il JSON, senza markdown, senza testo prima o dopo`;
 
     let contents: any[];
     if (messages.length > 1) {
@@ -170,7 +175,7 @@ Regole:
       },
       generationConfig: {
         temperature: 0.7,
-        maxOutputTokens: 500
+        maxOutputTokens: isRecipeRequest ? 4096 : 500
       }
     };
 
@@ -194,16 +199,18 @@ Regole:
   }
 
   private sendGroq(provider: ProviderConfig, messages: AiMessage[], foodContext?: string): Observable<string> {
+    const isRecipeRequest = messages.some(m => m.content.includes('Genera 3 ricette') || m.content.includes('RISPONDI SOLO CON IL JSON'));
     const systemPrompt = `Sei MyDietaLight, un assistente nutrizionale esperto e amichevole.
 
 Regole:
 - Rispondi SEMPRE in italiano
-- Sii conciso ma informativo (max 150 parole)
+- Sii conciso ma informativo (max 150 parole per chat, max 4000 token per ricette)
 - Usa emoji per rendere la risposta più piacevole
 - Se ti vengono forniti dati nutrizionali, usali per dare consigli specifici
 - Suggerisci porzioni ragionevoli quando appropriato
 - Non dare consigli medici, solo suggerimenti nutrizionali generali
-- Formatta la risposta in modo chiaro con elenchi puntati se necessario`;
+- Formatta la risposta in modo chiaro con elenchi puntati se necessario
+- Quando ti viene chiesto JSON, rispondi SOLO con il JSON, senza markdown, senza testo prima o dopo`;
 
     const apiMessages: any[] = [
       { role: 'system', content: systemPrompt }
@@ -225,7 +232,7 @@ Regole:
       model: provider.model,
       messages: apiMessages,
       temperature: 0.7,
-      max_tokens: 500
+      max_tokens: isRecipeRequest ? 4096 : 512
     };
 
     return this.http.post<any>(provider.baseUrl, body, {

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, Router } from '@angular/router';
 import { SidebarComponent } from './components/sidebar/sidebar.component';
@@ -24,6 +24,8 @@ import { Subscription } from 'rxjs';
 export class AppComponent implements OnInit, OnDestroy {
   title = 'MyDietaLight';
   isLoggedIn = false;
+  authReady = false;
+  isMobileMenuOpen = false;
   private authSub!: Subscription;
 
   constructor(
@@ -36,13 +38,19 @@ export class AppComponent implements OnInit, OnDestroy {
     const isDark = localStorage.getItem('dietalight_dark') === 'true';
     document.body.classList.toggle('dark-mode', isDark);
 
-    this.authSub = this.authService.isLoggedIn$.subscribe(isLoggedIn => {
-      const wasLoggedIn = this.isLoggedIn;
-      this.isLoggedIn = isLoggedIn;
-      if (wasLoggedIn && !isLoggedIn) {
-        this.router.navigate(['/login']);
-      }
+    this.authSub = this.authService.authReady$.subscribe(ready => {
+      this.authReady = ready;
     });
+
+    this.authSub.add(
+      this.authService.isLoggedIn$.subscribe(isLoggedIn => {
+        const wasLoggedIn = this.isLoggedIn;
+        this.isLoggedIn = isLoggedIn;
+        if (wasLoggedIn && !isLoggedIn) {
+          this.router.navigate(['/login']);
+        }
+      })
+    );
   }
 
   ngOnDestroy(): void {
@@ -57,5 +65,20 @@ export class AppComponent implements OnInit, OnDestroy {
 
   onDarkModeToggle(isDark: boolean): void {
     document.body.classList.toggle('dark-mode', isDark);
+  }
+
+  toggleMobileMenu(): void {
+    this.isMobileMenuOpen = !this.isMobileMenuOpen;
+  }
+
+  closeMobileMenu(): void {
+    this.isMobileMenuOpen = false;
+  }
+
+  @HostListener('window:resize')
+  onResize(): void {
+    if (window.innerWidth > 768) {
+      this.isMobileMenuOpen = false;
+    }
   }
 }

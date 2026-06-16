@@ -17,6 +17,7 @@ import { FoodItem, Day } from '../../models/meal-plan.model';
 })
 export class TopBarComponent implements OnInit {
   @Output() darkModeToggle = new EventEmitter<boolean>();
+  @Output() menuToggle = new EventEmitter<void>();
 
   showDropdown = false;
   isDarkMode = localStorage.getItem('dietalight_dark') === 'true';

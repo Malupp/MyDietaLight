@@ -61,9 +61,10 @@
               <span class="macro-label">grassi</span>
             </div>
           </div>
-          <a [href]="getFoodFactUrl(meal)" target="_blank" class="food-link">
+          <a *ngIf="meal.foodItem.barcode" [href]="getFoodFactUrl(meal)" target="_blank" class="food-link">
             Vedi su Open Food Facts →
           </a>
+          <span *ngIf="!meal.foodItem.barcode" class="food-link food-link-ai">Ingrediente AI — dati stimati</span>
         </div>
 
         <div class="empty-card" *ngIf="getMealsByCategory(activeDay, category).length === 0" (click)="openAddMeal(activeDay, category)">

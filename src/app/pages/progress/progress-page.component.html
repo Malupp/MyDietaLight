@@ -1,0 +1,284 @@
+<div class="progress-page">
+  <div class="page-header">
+    <div class="titles">
+      <h1>I Miei Progressi</h1>
+      <p>Monitora peso, composizione corporea e obiettivi nel tempo.</p>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon weight-icon">⚖️</div>
+      <div class="stat-content">
+        <span class="stat-label">Peso Attuale</span>
+        <span class="stat-value">{{ getLatestWeight() !== null ? getLatestWeight()! + ' kg' : '—' }}</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon change-icon">📊</div>
+      <div class="stat-content">
+        <span class="stat-label">Variazione</span>
+        <span class="stat-value" [class.positive]="getWeightChange() !== null && getWeightChange()! < 0" [class.negative]="getWeightChange() !== null && getWeightChange()! > 0">
+          {{ getWeightChange() !== null ? (getWeightChange()! > 0 ? '+' : '') + getWeightChange()! + ' kg' : '—' }}
+        </span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon goal-icon">🎯</div>
+      <div class="stat-content">
+        <span class="stat-label">Obiettivo</span>
+        <span class="stat-value">{{ goal ? goal.target_weight_kg + ' kg' : '—' }}</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon days-icon">📅</div>
+      <div class="stat-content">
+        <span class="stat-label">Giorni Rim.</span>
+        <span class="stat-value">{{ getDaysRemaining() ?? '—' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weight Chart -->
+  <div class="chart-section" *ngIf="entries.length > 1">
+    <div class="section-header">
+      <h2>Andamento Peso</h2>
+    </div>
+    <div class="chart-container">
+      <div class="chart-y-axis">
+        <span>{{ getMaxWeight() | number:'1.0-0' }}</span>
+        <span>{{ ((getMaxWeight() + getMinWeight()) / 2) | number:'1.0-0' }}</span>
+        <span>{{ getMinWeight() | number:'1.0-0' }}</span>
+      </div>
+      <div class="chart-area">
+        <svg [attr.viewBox]="'0 0 ' + chartWidth + ' 200'" class="weight-chart" preserveAspectRatio="none">
+          <polyline
+            *ngIf="weightChart.length > 1"
+            [attr.points]="getChartPoints()"
+            fill="none"
+            stroke="var(--primary)"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle
+            *ngFor="let point of weightChart"
+            [attr.cx]="getPointX(point.date)"
+            [attr.cy]="getPointY(point.weight)"
+            r="4"
+            fill="var(--primary)"
+            stroke="#fff"
+            stroke-width="2"
+          />
+          <line
+            *ngIf="goal"
+            [attr.y1]="getPointY(goal.target_weight_kg)"
+            [attr.y2]="getPointY(goal.target_weight_kg)"
+            x1="0"
+            [attr.x2]="chartWidth"
+            stroke="#ef4444"
+            stroke-width="1.5"
+            stroke-dasharray="6,4"
+          />
+        </svg>
+        <div class="chart-x-labels">
+          <span *ngFor="let point of weightChart">{{ formatDate(point.date) }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="goal-legend" *ngIf="goal">
+      <span class="legend-line goal-line"></span> Obiettivo: {{ goal.target_weight_kg }} kg
+    </div>
+  </div>
+
+  <!-- Empty state -->
+  <div class="empty-chart" *ngIf="entries.length === 0">
+    <div class="empty-icon">📈</div>
+    <p>Nessuna misurazione registrata</p>
+    <p class="empty-hint">Inizia aggiungendo il tuo primo inserimento</p>
+  </div>
+
+  <div class="single-entry" *ngIf="entries.length === 1">
+    <div class="section-header">
+      <h2>Unica Misurazione</h2>
+    </div>
+    <div class="single-entry-card">
+      <div class="single-entry-row"><span>Peso</span><strong>{{ entries[0].weight_kg }} kg</strong></div>
+      <div class="single-entry-row" *ngIf="entries[0].body_fat_pct"><span>Grasso corporeo</span><strong>{{ entries[0].body_fat_pct }}%</strong></div>
+      <div class="single-entry-row" *ngIf="entries[0].muscle_mass_kg"><span>Massa muscolare</span><strong>{{ entries[0].muscle_mass_kg }} kg</strong></div>
+      <div class="single-entry-row"><span>Data</span><strong>{{ formatDate(entries[0].date) }}</strong></div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="actions-row">
+    <button class="btn btn-primary" (click)="openNewEntryForm()">
+      + Nuova Misurazione
+    </button>
+    <button class="btn btn-secondary" *ngIf="!goal" (click)="showGoalForm = true">
+      🎯 Imposta Obiettivo
+    </button>
+    <button class="btn btn-outline" *ngIf="goal" (click)="showGoalForm = true">
+      ✏️ Modifica Obiettivo
+    </button>
+    <button class="btn btn-danger" *ngIf="goal" (click)="deleteGoal()">
+      🗑️ Rimuovi Obiettivo
+    </button>
+  </div>
+
+  <!-- Entry Form -->
+  <div class="form-overlay" *ngIf="showEntryForm" (click)="cancelEdit()"></div>
+  <div class="form-card" *ngIf="showEntryForm">
+    <h3>{{ editingEntryId ? 'Modifica Misurazione' : 'Nuova Misurazione' }}</h3>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="entry-date">Data *</label>
+        <input id="entry-date" type="date" [(ngModel)]="newEntry.date" />
+      </div>
+      <div class="form-group">
+        <label for="entry-weight">Peso (kg) *</label>
+        <input id="entry-weight" type="number" [(ngModel)]="newEntry.weight_kg" min="20" max="300" step="0.1" placeholder="Es: 75.5" />
+      </div>
+      <div class="form-group">
+        <label for="entry-bf">Grasso corporeo (%)</label>
+        <input id="entry-bf" type="number" [(ngModel)]="newEntry.body_fat_pct" min="3" max="60" step="0.1" placeholder="Opzionale" />
+      </div>
+      <div class="form-group">
+        <label for="entry-mm">Massa muscolare (kg)</label>
+        <input id="entry-mm" type="number" [(ngModel)]="newEntry.muscle_mass_kg" min="10" max="150" step="0.1" placeholder="Opzionale" />
+      </div>
+
+      <button class="toggle-advanced" (click)="showAdvancedFields = !showAdvancedFields">
+        {{ showAdvancedFields ? '▲ Meno campi' : '▼ Più campi (misure, idratazione...)' }}
+      </button>
+
+      <ng-container *ngIf="showAdvancedFields">
+        <div class="form-group">
+          <label for="entry-waist">Vita (cm)</label>
+          <input id="entry-waist" type="number" [(ngModel)]="newEntry.waist_cm" min="40" max="200" step="0.5" placeholder="Circonferenza vita" />
+        </div>
+        <div class="form-group">
+          <label for="entry-chest">Petto (cm)</label>
+          <input id="entry-chest" type="number" [(ngModel)]="newEntry.chest_cm" min="50" max="200" step="0.5" placeholder="Circonferenza petto" />
+        </div>
+        <div class="form-group">
+          <label for="entry-arms">Braccia (cm)</label>
+          <input id="entry-arms" type="number" [(ngModel)]="newEntry.arms_cm" min="15" max="80" step="0.5" placeholder="Bicipite" />
+        </div>
+        <div class="form-group">
+          <label for="entry-thighs">Cosce (cm)</label>
+          <input id="entry-thighs" type="number" [(ngModel)]="newEntry.thighs_cm" min="30" max="100" step="0.5" placeholder="Circonferenza cosce" />
+        </div>
+        <div class="form-group">
+          <label for="entry-neck">Collo (cm)</label>
+          <input id="entry-neck" type="number" [(ngModel)]="newEntry.neck_cm" min="25" max="60" step="0.5" placeholder="Circonferenza collo" />
+        </div>
+        <div class="form-group">
+          <label for="entry-hydration">Idratazione (ml)</label>
+          <input id="entry-hydration" type="number" [(ngModel)]="newEntry.hydration_ml" min="0" max="8000" step="250" placeholder="Acqua bevuta oggi" />
+        </div>
+        <div class="form-group">
+          <label for="entry-calories">Calorie consumate</label>
+          <input id="entry-calories" type="number" [(ngModel)]="newEntry.calories_consumed" min="0" max="10000" step="50" placeholder="Kcal totali" />
+        </div>
+      </ng-container>
+
+      <div class="form-group full-width">
+        <label for="entry-notes">Note</label>
+        <input id="entry-notes" type="text" [(ngModel)]="newEntry.notes" placeholder="Es: inizio dieta, giorno di riposo..." />
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" (click)="addEntry()" [disabled]="!newEntry.weight_kg || newEntry.weight_kg <= 0">
+        {{ editingEntryId ? 'Salva Modifiche' : 'Aggiungi' }}
+      </button>
+      <button class="btn btn-ghost" (click)="cancelEdit()">Annulla</button>
+    </div>
+  </div>
+
+  <!-- Goal Form -->
+  <div class="form-overlay" *ngIf="showGoalForm" (click)="showGoalForm = false"></div>
+  <div class="form-card" *ngIf="showGoalForm">
+    <h3>{{ goal ? 'Modifica Obiettivo' : 'Imposta Obiettivo' }}</h3>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="goal-weight">Peso Obiettivo (kg) *</label>
+        <input id="goal-weight" type="number" [(ngModel)]="goalForm.target_weight_kg" min="30" max="200" step="0.1" placeholder="Es: 70" />
+      </div>
+      <div class="form-group">
+        <label for="goal-bf">Grasso corporeo obiettivo (%)</label>
+        <input id="goal-bf" type="number" [(ngModel)]="goalForm.target_body_fat_pct" min="3" max="60" step="0.1" placeholder="Opzionale" />
+      </div>
+      <div class="form-group">
+        <label for="goal-date">Data Obiettivo *</label>
+        <input id="goal-date" type="date" [(ngModel)]="goalForm.target_date" />
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" (click)="saveGoal()" [disabled]="goalForm.target_weight_kg <= 0 || !goalForm.target_date">
+        Salva Obiettivo
+      </button>
+      <button class="btn btn-ghost" (click)="showGoalForm = false">Annulla</button>
+    </div>
+  </div>
+
+  <!-- Entries Table -->
+  <div class="entries-section" *ngIf="entries.length > 0">
+    <div class="section-header">
+      <h2>Storico Misurazioni</h2>
+      <span class="entries-count">{{ entries.length }} {{ entries.length === 1 ? 'misurazione' : 'misurazioni' }}</span>
+    </div>
+    <div class="table-container">
+      <table class="entries-table">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Peso</th>
+            <th>Grasso %</th>
+            <th>Musc. kg</th>
+            <th>Vita</th>
+            <th>Note</th>
+            <th>Azioni</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let entry of entries">
+            <td class="date-cell">{{ formatDate(entry.date) }}</td>
+            <td class="weight-cell">{{ entry.weight_kg }} kg</td>
+            <td>{{ entry.body_fat_pct ? entry.body_fat_pct + '%' : '—' }}</td>
+            <td>{{ entry.muscle_mass_kg ? entry.muscle_mass_kg + ' kg' : '—' }}</td>
+            <td>{{ entry.waist_cm ? entry.waist_cm + ' cm' : '—' }}</td>
+            <td class="notes-cell">{{ entry.notes || '—' }}</td>
+            <td class="actions-cell">
+              <button class="btn-icon" (click)="editEntry(entry)" title="Modifica">✏️</button>
+              <button class="btn-icon" (click)="deleteEntry(entry.id)" title="Elimina">🗑️</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Nutrition Tips -->
+  <div class="tips-section">
+    <div class="section-header">
+      <h2>📚 Guida alla Nutrizione e al Dimagrimento</h2>
+      <span class="entries-count">7 argomenti</span>
+    </div>
+    <div class="tips-grid">
+      <div class="tip-card" *ngFor="let tip of tips; let i = index">
+        <div class="tip-header" (click)="toggleTip(i)">
+          <span class="tip-icon">{{ tip.icon }}</span>
+          <div class="tip-title-area">
+            <h4>{{ tip.title }}</h4>
+          </div>
+          <span class="tip-toggle">{{ tip.expanded ? '▲' : '▼' }}</span>
+        </div>
+        <div class="tip-content" *ngIf="tip.expanded">
+          <p *ngFor="let paragraph of tip.content.split('\n\n')">{{ paragraph }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

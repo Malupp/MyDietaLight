@@ -13,9 +13,11 @@ export interface AppUser {
 export class AuthService {
   private currentUserSubject = new BehaviorSubject<AppUser | null>(null);
   private isAuthenticatedSubject = new BehaviorSubject<boolean>(false);
+  private authReadySubject = new BehaviorSubject<boolean>(false);
 
   currentUser$: Observable<AppUser | null> = this.currentUserSubject.asObservable();
   isLoggedIn$: Observable<boolean> = this.isAuthenticatedSubject.asObservable();
+  authReady$: Observable<boolean> = this.authReadySubject.asObservable();
 
   constructor(private auth: Auth) {
     onAuthStateChanged(auth, (user: User | null) => {
@@ -32,6 +34,7 @@ export class AuthService {
         this.currentUserSubject.next(null);
         this.isAuthenticatedSubject.next(false);
       }
+      this.authReadySubject.next(true);
     });
   }
 
@@ -59,6 +62,8 @@ export class AuthService {
   }
 
   async logout(): Promise<void> {
+    this.isAuthenticatedSubject.next(false);
+    this.currentUserSubject.next(null);
     await signOut(this.auth);
   }
 

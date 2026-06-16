@@ -31,6 +31,25 @@
   flex-shrink: 0;
 }
 
+@media (max-width: 480px) {
+  .chatbot-container {
+    width: calc(100vw - 1rem);
+    left: 0.5rem;
+    right: 0.5rem;
+    height: 70vh;
+    bottom: 0.5rem;
+    border-radius: 0.75rem;
+  }
+
+  .chatbot-container.collapsed {
+    width: auto;
+    height: auto;
+    bottom: 0.5rem;
+    right: 0.5rem;
+    left: auto;
+  }
+}
+
 .header-icon {
   font-size: 1.25rem;
 }

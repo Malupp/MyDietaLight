@@ -412,6 +412,10 @@
     padding: 1rem;
   }
 
+  .titles h1 {
+    font-size: 1.35rem;
+  }
+
   .account-card {
     flex-wrap: wrap;
   }
@@ -430,5 +434,27 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 0.5rem;
+  }
+
+  .settings-section {
+    padding: 1.25rem;
+  }
+
+  .input-with-toggle {
+    flex-direction: column;
+  }
+
+  .toggle-visibility {
+    text-align: center;
+  }
+
+  .save-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-save {
+    width: 100%;
+    text-align: center;
   }
 }

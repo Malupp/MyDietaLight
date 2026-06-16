@@ -286,6 +286,17 @@
   text-decoration: underline;
 }
 
+.food-link-ai {
+  color: var(--text-muted);
+  font-style: italic;
+  cursor: default;
+}
+
+.food-link-ai:hover {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
 .empty-card {
   border: 2px dashed var(--border-color);
   border-radius: 0.75rem;
@@ -398,6 +409,10 @@
     padding: 1rem;
   }
 
+  .titles h1 {
+    font-size: 1.35rem;
+  }
+
   .page-header {
     flex-direction: column;
     gap: 1rem;
@@ -413,5 +428,44 @@
 
   .meal-macros {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .day-tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 0.5rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .day-tab {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .category-header {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .modal {
+    width: 95%;
+    padding: 1.25rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .totals-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .btn-outline,
+  .btn-primary {
+    width: 100%;
+    text-align: center;
   }
 }

@@ -1,17 +1,29 @@
-<div class="app-layout" *ngIf="isLoggedIn; else authLayout">
-  <app-sidebar (newPlan)="onResetPlan()"></app-sidebar>
-
-  <div class="main-area">
-    <app-top-bar (darkModeToggle)="onDarkModeToggle($event)"></app-top-bar>
-
-    <main class="content">
-      <router-outlet></router-outlet>
-    </main>
-  </div>
+<div *ngIf="!authReady" class="loading-screen">
+  <div class="loading-spinner"></div>
+  <p>Caricamento...</p>
 </div>
 
-<ng-template #authLayout>
-  <router-outlet></router-outlet>
-</ng-template>
+<div *ngIf="authReady" class="app-wrapper">
+  <div class="app-layout" *ngIf="isLoggedIn; else authLayout">
+    <div class="sidebar-overlay" *ngIf="isMobileMenuOpen" (click)="closeMobileMenu()"></div>
+    <app-sidebar
+      [class.mobile-open]="isMobileMenuOpen"
+      (newPlan)="onResetPlan()"
+      (navClick)="closeMobileMenu()">
+    </app-sidebar>
 
-<app-ai-chatbot *ngIf="isLoggedIn"></app-ai-chatbot>
+    <div class="main-area">
+      <app-top-bar (darkModeToggle)="onDarkModeToggle($event)" (menuToggle)="toggleMobileMenu()"></app-top-bar>
+
+      <main class="content">
+        <router-outlet></router-outlet>
+      </main>
+    </div>
+  </div>
+
+  <ng-template #authLayout>
+    <router-outlet></router-outlet>
+  </ng-template>
+</div>
+
+<app-ai-chatbot *ngIf="authReady && isLoggedIn"></app-ai-chatbot>

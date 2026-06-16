@@ -4,13 +4,19 @@
     <p>Gestione Dieta Moderna</p>
   </div>
   <nav>
-    <a class="nav-item" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+    <a class="nav-item" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" (click)="onNavClick()">
       <span class="icon">⊞</span> Dashboard
     </a>
-    <a class="nav-item" routerLink="/meals" routerLinkActive="active">
+    <a class="nav-item" routerLink="/meals" routerLinkActive="active" (click)="onNavClick()">
       <span class="icon">🍴</span> I Miei Pasti
     </a>
-    <a class="nav-item" routerLink="/settings" routerLinkActive="active">
+    <a class="nav-item" routerLink="/progress" routerLinkActive="active" (click)="onNavClick()">
+      <span class="icon">📊</span> Progressi
+    </a>
+    <a class="nav-item" routerLink="/recipes" routerLinkActive="active" (click)="onNavClick()">
+      <span class="icon">🥗</span> Ricette
+    </a>
+    <a class="nav-item" routerLink="/settings" routerLinkActive="active" (click)="onNavClick()">
       <span class="icon">⚙️</span> Impostazioni
     </a>
   </nav>

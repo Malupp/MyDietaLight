@@ -7,7 +7,6 @@ import { FoodItem } from '../models/meal-plan.model';
 export class FoodFactsApiService {
   private readonly searchUrl = 'https://world.openfoodfacts.org/cgi/search.pl';
   private readonly productUrl = 'https://world.openfoodfacts.org/api/v0/product';
-  private readonly corsProxy = 'https://corsproxy.io/?';
 
   constructor(private http: HttpClient) {}
 
@@ -18,9 +17,7 @@ export class FoodFactsApiService {
       .set('action', 'process')
       .set('json', '1');
 
-    const url = `${this.corsProxy}${encodeURIComponent(this.searchUrl + '?' + params.toString())}`;
-
-    return this.http.get<any>(url).pipe(
+    return this.http.get<any>(this.searchUrl, { params }).pipe(
       map((res) => {
         const products = res?.products || [];
         return products.map((p: any) => this.mapProduct(p));
@@ -30,7 +27,7 @@ export class FoodFactsApiService {
   }
 
   getProduct(barcode: string): Observable<FoodItem> {
-    const url = `${this.corsProxy}${encodeURIComponent(`${this.productUrl}/${barcode}.json`)}`;
+    const url = `${this.productUrl}/${barcode}.json`;
 
     return this.http.get<any>(url).pipe(
       map((res) => this.mapProduct(res?.product)),

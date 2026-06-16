@@ -1,4 +1,9 @@
 <header class="top-bar">
+  <button class="hamburger-btn" (click)="menuToggle.emit()" *ngIf="isLoggedIn" title="Menu">
+    <span class="hamburger-line"></span>
+    <span class="hamburger-line"></span>
+    <span class="hamburger-line"></span>
+  </button>
   <div class="logo">MyDietaLight</div>
 
   <div class="search-wrapper" *ngIf="isLoggedIn">

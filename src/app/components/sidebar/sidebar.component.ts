@@ -12,6 +12,7 @@ import { AuthService } from '../../services/auth.service';
 })
 export class SidebarComponent {
   @Output() newPlan = new EventEmitter<void>();
+  @Output() navClick = new EventEmitter<void>();
 
   isLoggedIn$ = this.authService.isLoggedIn$;
   currentUser$ = this.authService.currentUser$;
@@ -20,6 +21,11 @@ export class SidebarComponent {
 
   onNewPlan(): void {
     this.newPlan.emit();
+    this.navClick.emit();
+  }
+
+  onNavClick(): void {
+    this.navClick.emit();
   }
 
   async logout(): Promise<void> {

@@ -1,0 +1,340 @@
+<div class="recipes-page">
+  <div class="page-header">
+    <div class="titles">
+      <h1>Ricette e Pasti</h1>
+      <p>Crea ricette, genera pasti con l'AI e salva i tuoi template preferiti.</p>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button *ngFor="let tab of tabs" class="tab-btn" [class.active]="activeTab === tab.key" (click)="setTab(tab.key)">
+      <span class="tab-icon">{{ tab.icon }}</span> {{ tab.label }}
+    </button>
+  </div>
+
+  <!-- TAB: Le Mie Ricette -->
+  <div *ngIf="activeTab === 'mie_ricette'" class="tab-content">
+    <div class="actions-row">
+      <button class="btn btn-primary" (click)="showRecipeForm = true; editingRecipe = null; recipeForm = emptyRecipeForm()">
+        + Nuova Ricetta
+      </button>
+    </div>
+
+    <div *ngIf="recipes.length === 0" class="empty-state">
+      <div class="empty-icon">📖</div>
+      <h3>Nessuna ricetta salvata</h3>
+      <p>Crea una nuova ricetta o generarne una con l'AI!</p>
+    </div>
+
+    <div class="recipes-grid">
+      <div *ngFor="let recipe of recipes" class="recipe-card">
+        <div class="recipe-header">
+          <span class="recipe-category" [class]="recipe.category.toLowerCase()">{{ recipe.category }}</span>
+          <span *ngIf="recipe.isAI" class="ai-badge">AI</span>
+        </div>
+        <h3 class="recipe-name">{{ recipe.name }}</h3>
+        <p *ngIf="recipe.description" class="recipe-desc">{{ recipe.description }}</p>
+        <div class="recipe-macros">
+          <div class="macro-item">
+            <span class="macro-value">{{ getRecipeCalories(recipe) }}</span>
+            <span class="macro-label">kcal</span>
+          </div>
+          <div class="macro-item">
+            <span class="macro-value">{{ getRecipeProteins(recipe) }}g</span>
+            <span class="macro-label">Prot</span>
+          </div>
+          <div class="macro-item">
+            <span class="macro-value">{{ getRecipeCarbs(recipe) }}g</span>
+            <span class="macro-label">Carb</span>
+          </div>
+          <div class="macro-item">
+            <span class="macro-value">{{ getRecipeFat(recipe) }}g</span>
+            <span class="macro-label">Grassi</span>
+          </div>
+        </div>
+        <div class="recipe-ingredients">
+          <span class="ingredients-count">{{ recipe.ingredients.length }} ingredient{{ recipe.ingredients.length === 1 ? 'e' : 'i' }}</span>
+        </div>
+        <div class="recipe-actions">
+          <button class="btn btn-sm btn-primary" (click)="openApplyModal(recipe)">📋 Applica</button>
+          <button class="btn btn-sm btn-outline" (click)="editRecipe(recipe)">✏️ Modifica</button>
+          <button class="btn btn-sm btn-danger" (click)="deleteRecipe(recipe.id)">🗑️</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Genera con AI -->
+  <div *ngIf="activeTab === 'ai'" class="tab-content">
+    <div class="ai-section">
+      <div class="ai-form-card">
+        <h3>🤖 Genera 3 Ricette con AI</h3>
+        <p class="ai-hint">Descrivi cosa vorresti mangiare e l'AI genererà 3 varianti tra cui scegliere. Funziona con Gemini e Groq (fallback automatico).</p>
+
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label for="ai-query">Cosa vorresti mangiare?</label>
+            <input id="ai-query" type="text" [(ngModel)]="aiQuery" placeholder="Es: pasta leggera con verdure, colazione proteica, 40g di proteine..." />
+          </div>
+          <div class="form-group">
+            <label for="ai-category">Categoria pasto</label>
+            <select id="ai-category" [(ngModel)]="aiCategory">
+              <option *ngFor="let cat of categories" [ngValue]="cat">{{ cat }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>&nbsp;</label>
+            <button class="btn btn-ghost btn-toggle-adv" (click)="showAdvancedAi = !showAdvancedAi">
+              {{ showAdvancedAi ? '▲ Meno opzioni' : '▼ Opzioni avanzate' }}
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="showAdvancedAi" class="advanced-options">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="ai-calories">Calorie target (opzionale)</label>
+              <input id="ai-calories" type="number" [(ngModel)]="aiTargetCalories" placeholder="Es: 500" min="100" max="3000" />
+            </div>
+            <div class="form-group">
+              <label for="ai-proteins">Proteine target (opzionale)</label>
+              <input id="ai-proteins" type="number" [(ngModel)]="aiTargetProteins" placeholder="Es: 30 (grammi)" min="5" max="200" />
+            </div>
+            <div class="form-group">
+              <label for="ai-min-g">Quantità min ingrediente (opzionale)</label>
+              <input id="ai-min-g" type="number" [(ngModel)]="aiMinIngredientG" placeholder="Es: 20g" min="1" max="500" />
+            </div>
+            <div class="form-group">
+              <label for="ai-max-g">Quantità max ingrediente (opzionale)</label>
+              <input id="ai-max-g" type="number" [(ngModel)]="aiMaxIngredientG" placeholder="Es: 300g" min="10" max="1000" />
+            </div>
+          </div>
+        </div>
+
+        <div class="ai-generate-row">
+          <button class="btn btn-primary btn-generate" (click)="generateAIRecipe()" [disabled]="aiLoading || !aiQuery.trim() || aiCooldown">
+            <ng-container *ngIf="aiLoading">⏳ Generazione in corso...</ng-container>
+            <ng-container *ngIf="!aiLoading && aiCooldown">⏳ Attendi {{ aiCooldownSeconds }}s</ng-container>
+            <ng-container *ngIf="!aiLoading && !aiCooldown">🤖 Genera 3 Ricette</ng-container>
+          </button>
+          <span *ngIf="aiCooldown && !aiLoading" class="cooldown-hint">Riprova tra {{ aiCooldownSeconds }}s</span>
+        </div>
+      </div>
+
+      <div *ngIf="aiResult && aiGeneratedRecipes.length === 0 && !aiRawResponse" class="ai-result-card">
+        <p>{{ aiResult }}</p>
+      </div>
+
+      <div *ngIf="aiRawResponse && aiGeneratedRecipes.length === 0" class="ai-raw-response">
+        <h4>⚠️ Risposta AI non strutturata</h4>
+        <p class="ai-raw-hint">L'AI non ha restituito un formato JSON valido. Ecco la risposta originale:</p>
+        <div class="ai-raw-text">{{ aiRawResponse }}</div>
+        <button class="btn btn-primary btn-try-again" (click)="aiRawResponse = null; aiResult = ''">🔄 Riprova</button>
+      </div>
+
+      <!-- 3 Recipe variants selector -->
+      <div *ngIf="aiGeneratedRecipes.length > 0" class="ai-variants-section">
+        <div class="ai-variants-header">
+          <h4>Scegli una ricetta</h4>
+          <span class="ai-variants-count">{{ aiGeneratedRecipes.length }} variant{{ aiGeneratedRecipes.length === 1 ? 'e' : 'i' }}</span>
+        </div>
+        <div class="ai-variants-tabs">
+          <button *ngFor="let r of aiGeneratedRecipes; let i = index" class="variant-tab" [class.active]="i === aiSelectedIndex" (click)="selectAiRecipe(i)">
+            <span class="variant-letter">{{ ['A','B','C'][i] || i+1 }}</span>
+            <span class="variant-name">{{ r.name }}</span>
+            <span class="variant-kcal">{{ getRecipeCalories(r) }} kcal</span>
+          </button>
+        </div>
+
+        <div *ngIf="selectedAiRecipe" class="ai-recipe-preview">
+          <h3>{{ selectedAiRecipe.name }}</h3>
+          <p *ngIf="selectedAiRecipe.description" class="recipe-desc">{{ selectedAiRecipe.description }}</p>
+
+          <div class="recipe-macros">
+            <div class="macro-item">
+              <span class="macro-value">{{ getRecipeCalories(selectedAiRecipe) }}</span>
+              <span class="macro-label">kcal</span>
+            </div>
+            <div class="macro-item">
+              <span class="macro-value">{{ getRecipeProteins(selectedAiRecipe) }}g</span>
+              <span class="macro-label">Prot</span>
+            </div>
+            <div class="macro-item">
+              <span class="macro-value">{{ getRecipeCarbs(selectedAiRecipe) }}g</span>
+              <span class="macro-label">Carb</span>
+            </div>
+            <div class="macro-item">
+              <span class="macro-value">{{ getRecipeFat(selectedAiRecipe) }}g</span>
+              <span class="macro-label">Grassi</span>
+            </div>
+          </div>
+
+          <h4>Ingredienti</h4>
+          <ul class="ai-ingredients-list">
+            <li *ngFor="let ing of selectedAiRecipe.ingredients" class="ai-ing-row">
+              <span class="ai-ing-name">{{ ing.foodItem.name }}</span>
+              <span class="ai-ing-qty">{{ ing.quantity }}g</span>
+              <span class="ai-ing-kcal">{{ getIngredientCalories(ing) }} kcal</span>
+            </li>
+          </ul>
+
+          <h4 *ngIf="selectedAiRecipe.instructions.length > 0">Preparazione</h4>
+          <ol class="ai-steps-list">
+            <li *ngFor="let step of selectedAiRecipe.instructions">{{ step }}</li>
+          </ol>
+
+          <div class="ai-actions">
+            <button class="btn btn-primary" (click)="openApplyModal(selectedAiRecipe!)">📋 Applica al Piano</button>
+            <button class="btn btn-secondary" (click)="saveAIRecipe(selectedAiRecipe!)">💾 Salva Ricetta</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Template Pasti -->
+  <div *ngIf="activeTab === 'template'" class="tab-content">
+    <div class="actions-row">
+      <button class="btn btn-secondary" (click)="showTemplateSave = !showTemplateSave">
+        💾 Salva Template da Ricette
+      </button>
+    </div>
+
+    <div *ngIf="showTemplateSave" class="form-card inline-form">
+      <h4>Nuovo Template</h4>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="tpl-name">Nome Template *</label>
+          <input id="tpl-name" type="text" [(ngModel)]="templateName" placeholder="Es: Pranzo leggero" />
+        </div>
+        <div class="form-group">
+          <label for="tpl-category">Categoria</label>
+          <select id="tpl-category" [(ngModel)]="templateCategory">
+            <option *ngFor="let cat of categories" [ngValue]="cat">{{ cat }}</option>
+          </select>
+        </div>
+      </div>
+      <p class="template-info">Il template includerà tutte le ricette salvate come un singolo pasto.</p>
+      <div class="form-actions">
+        <button class="btn btn-primary" (click)="saveAsTemplate()" [disabled]="!templateName.trim()">Salva</button>
+        <button class="btn btn-ghost" (click)="showTemplateSave = false">Annulla</button>
+      </div>
+    </div>
+
+    <div *ngIf="templates.length === 0" class="empty-state">
+      <div class="empty-icon">📋</div>
+      <h3>Nessun template salvato</h3>
+      <p>Salva un template dalle tue ricette per riutilizzarlo velocemente!</p>
+    </div>
+
+    <div class="templates-grid">
+      <div *ngFor="let tmpl of templates" class="template-card">
+        <div class="template-header">
+          <span class="template-category" [class]="tmpl.category.toLowerCase()">{{ tmpl.category }}</span>
+          <span class="template-items">{{ tmpl.meals.length }} alimenti</span>
+        </div>
+        <h3 class="template-name">{{ tmpl.name }}</h3>
+        <div class="template-macros">
+          <span class="macro-badge">{{ getTemplateCalories(tmpl) }} kcal totali</span>
+        </div>
+        <div class="template-actions">
+          <button class="btn btn-sm btn-primary" (click)="openApplyTemplateModal(tmpl)">📋 Applica</button>
+          <button class="btn btn-sm btn-danger" (click)="deleteTemplate(tmpl.id)">🗑️</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLY MODAL -->
+  <div class="form-overlay" *ngIf="showApplyModal" (click)="closeApplyModal()"></div>
+  <div class="form-card" *ngIf="showApplyModal">
+    <h3>📋 Applica al Piano Settimanale</h3>
+    <p class="apply-info">Scegli il giorno e il pasto in cui aggiungere {{ selectedRecipeForApply ? selectedRecipeForApply.name : selectedTemplateForApply?.name }}</p>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="apply-day">Giorno</label>
+        <select id="apply-day" [(ngModel)]="selectedDayForApply">
+          <option *ngFor="let day of days" [ngValue]="day">{{ day }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="apply-category">Categoria pasto</label>
+        <select id="apply-category" [(ngModel)]="selectedCategoryForApply">
+          <option *ngFor="let cat of categories" [ngValue]="cat">{{ cat }}</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" (click)="applyToPlan()">Applica</button>
+      <button class="btn btn-ghost" (click)="closeApplyModal()">Annulla</button>
+    </div>
+  </div>
+
+  <!-- RECIPE FORM MODAL -->
+  <div class="form-overlay" *ngIf="showRecipeForm" (click)="cancelRecipeForm()"></div>
+  <div class="form-card form-card-lg" *ngIf="showRecipeForm">
+    <h3>{{ editingRecipe ? 'Modifica Ricetta' : 'Nuova Ricetta' }}</h3>
+    <div class="form-grid">
+      <div class="form-group full-width">
+        <label for="recipe-name">Nome ricetta *</label>
+        <input id="recipe-name" type="text" [(ngModel)]="recipeForm.name" placeholder="Es: Insalata di quinoa" />
+      </div>
+      <div class="form-group full-width">
+        <label for="recipe-desc">Descrizione</label>
+        <input id="recipe-desc" type="text" [(ngModel)]="recipeForm.description" placeholder="Breve descrizione della ricetta" />
+      </div>
+      <div class="form-group full-width">
+        <label for="recipe-category">Categoria</label>
+        <select id="recipe-category" [(ngModel)]="recipeForm.category">
+          <option *ngFor="let cat of categories" [ngValue]="cat">{{ cat }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-divider">
+      <h4>Ingredienti</h4>
+      <div class="food-search-bar">
+        <input type="text" [(ngModel)]="foodSearchQuery" (input)="searchFood()" placeholder="Cerca ingrediente su Open Food Facts..." class="search-input" />
+        <span *ngIf="searchingFood" class="search-loading">⏳</span>
+      </div>
+      <div *ngIf="searchResults.length > 0" class="search-results">
+        <div *ngFor="let food of searchResults.slice(0, 8)" class="search-result-item" (click)="addIngredient(food)">
+          <span class="food-name">{{ food.name }}</span>
+          <span class="food-macros">{{ food.energy_kcal }} kcal/100g | P: {{ food.proteins_g }}g | C: {{ food.carbohydrates_g }}g | G: {{ food.fat_g }}g</span>
+        </div>
+      </div>
+
+      <div *ngIf="recipeForm.ingredients.length > 0" class="ingredients-table">
+        <div *ngFor="let ing of recipeForm.ingredients; let i = index" class="ingredient-row">
+          <span class="ing-name">{{ ing.foodItem.name }}</span>
+          <input type="number" [ngModel]="ing.quantity" (ngModelChange)="updateIngredientQuantity(i, $event)" min="1" class="ing-qty-input" />
+          <span class="ing-unit">g</span>
+          <span class="ing-kcal">{{ getIngredientCalories(ing) }} kcal</span>
+          <button class="btn-icon-sm" (click)="removeIngredient(i)">✕</button>
+        </div>
+      </div>
+      <p *ngIf="recipeForm.ingredients.length === 0" class="empty-hint">Aggiungi almeno un ingrediente</p>
+    </div>
+
+    <div class="section-divider">
+      <h4>Preparazione</h4>
+      <div class="instruction-input-row">
+        <input type="text" [(ngModel)]="instructionText" (keyup.enter)="addInstruction()" placeholder="Aggiungi un passo..." class="instruction-input" />
+        <button class="btn btn-sm btn-secondary" (click)="addInstruction()">+</button>
+      </div>
+      <ol *ngIf="recipeForm.instructions.length > 0" class="instructions-list">
+        <li *ngFor="let step of recipeForm.instructions; let i = index">
+          {{ step }}
+          <button class="btn-icon-sm" (click)="removeInstruction(i)">✕</button>
+        </li>
+      </ol>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-primary" (click)="saveRecipe()" [disabled]="!recipeForm.name.trim() || recipeForm.ingredients.length === 0">
+        {{ editingRecipe ? 'Salva Modifiche' : 'Crea Ricetta' }}
+      </button>
+      <button class="btn btn-ghost" (click)="cancelRecipeForm()">Annulla</button>
+    </div>
+  </div>
+</div>

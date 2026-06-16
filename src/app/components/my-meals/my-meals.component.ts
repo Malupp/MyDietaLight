@@ -200,6 +200,6 @@ export class MyMealsComponent implements OnInit {
     if (meal.foodItem.barcode) {
       return `https://world.openfoodfacts.org/product/${meal.foodItem.barcode}`;
     }
-    return `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(meal.foodItem.name)}`;
+    return `https://world.openfoodfacts.org/search?q=${encodeURIComponent(meal.foodItem.name)}`;
   }
 }
