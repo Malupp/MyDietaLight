@@ -1,0 +1,270 @@
+<div class="diet-profile-page">
+  <div class="page-header">
+    <div class="titles">
+      <h1>🧬 Profilo Dieta</h1>
+      <p>Configura il tuo profilo per ottenere un piano alimentare personalizzato</p>
+    </div>
+  </div>
+
+  <!-- Profile View (when saved and not editing) -->
+  <div *ngIf="hasProfile && !isEditing" class="profile-view">
+    <div class="profile-card">
+      <div class="profile-card-header">
+        <h2>Il Tuo Profilo</h2>
+        <div class="profile-actions">
+          <button class="btn btn-secondary" (click)="edit()">✏️ Modifica</button>
+          <button class="btn btn-danger" (click)="deleteProfile()">🗑️ Elimina</button>
+        </div>
+      </div>
+
+      <div class="profile-details">
+        <div class="detail-section">
+          <h3>📊 Dati Personali</h3>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="detail-label">Età</span>
+              <span class="detail-value">{{ profile.age }} anni</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Sesso</span>
+              <span class="detail-value">{{ profile.gender === 'maschio' ? 'Maschio' : profile.gender === 'femmina' ? 'Femmina' : 'Altro' }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Peso</span>
+              <span class="detail-value">{{ profile.weight_kg }} kg</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Altezza</span>
+              <span class="detail-value">{{ profile.height_cm }} cm</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h3>🏃 Attività e Obiettivi</h3>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="detail-label">Livello attività</span>
+              <span class="detail-value">{{ getActivityLabel(profile.activity_level) }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Obiettivo</span>
+              <span class="detail-value">{{ getGoalLabel(profile.goal) }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Tipo dieta</span>
+              <span class="detail-value">{{ getDietTypeLabel(profile.diet_type) }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Pasti/giorno</span>
+              <span class="detail-value">{{ profile.meals_per_day }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-section" *ngIf="profile.allergies.length > 0">
+          <h3>⚠️ Allergie/Intolleranze</h3>
+          <div class="allergy-tags">
+            <span *ngFor="let a of profile.allergies" class="allergy-tag">{{ a }}</span>
+          </div>
+        </div>
+
+        <div class="detail-section" *ngIf="profile.target_weight_kg">
+          <h3>🎯 Obiettivo Peso</h3>
+          <span class="detail-value">{{ profile.target_weight_kg }} kg</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TDEE Calculation Card -->
+    <div *ngIf="calculated" class="calc-card">
+      <h2>📊 Il Tuo Piano Calorico</h2>
+      <p class="calc-subtitle">Calcolato con la formula Mifflin-St Jeor</p>
+      <div class="calc-grid">
+        <div class="calc-item">
+          <div class="calc-icon">🔥</div>
+          <div class="calc-content">
+            <span class="calc-label">Metabolismo Basale (BMR)</span>
+            <span class="calc-value">{{ calculated.bmr }} kcal/giorno</span>
+          </div>
+        </div>
+        <div class="calc-item">
+          <div class="calc-icon">⚡</div>
+          <div class="calc-content">
+            <span class="calc-label">Fabbisogno Giornaliero (TDEE)</span>
+            <span class="calc-value">{{ calculated.tdee }} kcal/giorno</span>
+          </div>
+        </div>
+        <div class="calc-item calc-highlight">
+          <div class="calc-icon">🎯</div>
+          <div class="calc-content">
+            <span class="calc-label">Calorie Obiettivo</span>
+            <span class="calc-value">{{ calculated.targetCalories }} kcal/giorno</span>
+          </div>
+        </div>
+      </div>
+      <div class="macro-grid">
+        <div class="macro-item">
+          <span class="macro-value">{{ calculated.proteinG }}g</span>
+          <span class="macro-label">Proteine</span>
+        </div>
+        <div class="macro-item">
+          <span class="macro-value">{{ calculated.carbsG }}g</span>
+          <span class="macro-label">Carboidrati</span>
+        </div>
+        <div class="macro-item">
+          <span class="macro-value">{{ calculated.fatG }}g</span>
+          <span class="macro-label">Grassi</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Form (when creating or editing) -->
+  <div *ngIf="!hasProfile || isEditing" class="profile-form">
+    <div class="form-card">
+      <h2>{{ hasProfile ? 'Modifica Profilo' : 'Crea il Tuo Profilo' }}</h2>
+      <p class="form-hint">Compila i dati per ottenere un piano alimentare personalizzato in base alle tue esigenze.</p>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Età</label>
+          <input type="number" [(ngModel)]="profile.age" min="14" max="100" placeholder="25">
+        </div>
+
+        <div class="form-group">
+          <label>Sesso</label>
+          <select [(ngModel)]="profile.gender">
+            <option value="maschio">Maschio</option>
+            <option value="femmina">Femmina</option>
+            <option value="altro">Altro</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Peso (kg)</label>
+          <input type="number" [(ngModel)]="profile.weight_kg" min="30" max="300" step="0.1" placeholder="70">
+        </div>
+
+        <div class="form-group">
+          <label>Altezza (cm)</label>
+          <input type="number" [(ngModel)]="profile.height_cm" min="100" max="250" placeholder="170">
+        </div>
+
+        <div class="form-group full-width">
+          <label>Livello di Attività Fisica</label>
+          <div class="radio-cards">
+            <label *ngFor="let level of activityLevels" class="radio-card" [class.active]="profile.activity_level === level.value">
+              <input type="radio" [value]="level.value" [(ngModel)]="profile.activity_level" name="activity">
+              <strong>{{ level.label }}</strong>
+              <span>{{ level.desc }}</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Obiettivo</label>
+          <div class="radio-cards">
+            <label *ngFor="let goal of goals" class="radio-card" [class.active]="profile.goal === goal.value">
+              <input type="radio" [value]="goal.value" [(ngModel)]="profile.goal" name="goal">
+              <strong>{{ goal.icon }} {{ goal.label }}</strong>
+              <span>{{ goal.desc }}</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Tipo di Dieta</label>
+          <div class="radio-cards diet-cards">
+            <label *ngFor="let dt of dietTypes" class="radio-card" [class.active]="profile.diet_type === dt.value">
+              <input type="radio" [value]="dt.value" [(ngModel)]="profile.diet_type" name="diet">
+              <strong>{{ dt.label }}</strong>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Pasti al giorno</label>
+          <div class="meals-selector">
+            <button *ngFor="let n of mealsOptions" class="meals-btn" [class.active]="profile.meals_per_day === n" (click)="setMealsPerDay(n)">
+              {{ n }} pasti
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Allergie e Intolleranze</label>
+          <div class="allergy-grid">
+            <label *ngFor="let allergy of commonAllergies" class="checkbox-label" [class.active]="profile.allergies.includes(allergy)">
+              <input type="checkbox" [checked]="profile.allergies.includes(allergy)" (change)="toggleAllergy(allergy)">
+              {{ allergy }}
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Calorie obiettivo (opzionale)</label>
+          <input type="number" [(ngModel)]="profile.target_calories" min="1200" max="6000" placeholder="Calcolato automaticamente">
+          <span class="field-hint">Lascia vuoto per calcolo automatico</span>
+        </div>
+
+        <div class="form-group">
+          <label>Peso obiettivo (kg, opzionale)</label>
+          <input type="number" [(ngModel)]="profile.target_weight_kg" min="30" max="200" step="0.1" placeholder="Es. 65">
+        </div>
+
+        <div class="form-group full-width">
+          <label>Note (opzionale)</label>
+          <input type="text" [(ngModel)]="profile.notes" placeholder="Altre preferenze o esigenze alimentari...">
+        </div>
+      </div>
+
+      <div *ngIf="showCalculation && calculated" class="calc-preview">
+        <h3>Anteprima Calcolo</h3>
+        <div class="calc-mini-grid">
+          <div class="calc-mini-item">
+            <span class="calc-mini-value">{{ calculated.targetCalories }}</span>
+            <span class="calc-mini-label">kcal/giorno</span>
+          </div>
+          <div class="calc-mini-item">
+            <span class="calc-mini-value">{{ calculated.proteinG }}g</span>
+            <span class="calc-mini-label">Proteine</span>
+          </div>
+          <div class="calc-mini-item">
+            <span class="calc-mini-value">{{ calculated.carbsG }}g</span>
+            <span class="calc-mini-label">Carboidrati</span>
+          </div>
+          <div class="calc-mini-item">
+            <span class="calc-mini-value">{{ calculated.fatG }}g</span>
+            <span class="calc-mini-label">Grassi</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button *ngIf="hasProfile" class="btn btn-secondary" (click)="cancelEdit()">Annulla</button>
+        <button class="btn btn-primary" (click)="save()" [disabled]="!profile.age || !profile.weight_kg || !profile.height_cm">
+          {{ hasProfile ? 'Salva Modifiche' : 'Crea Profilo' }}
+        </button>
+      </div>
+</div>
+    </div>
+
+    <!-- Generate Meal Plan Card -->
+    <div class="generate-card" *ngIf="calculated">
+      <div class="generate-header">
+        <div>
+          <h2>🤖 Genera Piano Alimentare</h2>
+          <p class="generate-hint">Crea un piano settimanale personalizzato in base al tuo profilo usando l'AI</p>
+        </div>
+        <button class="btn btn-generate" (click)="generateMealPlan()" [disabled]="isGenerating">
+          <span *ngIf="!isGenerating">✨ Genera Piano</span>
+          <span *ngIf="isGenerating" class="generating-text">Generazione in corso...</span>
+        </button>
+      </div>
+      <div *ngIf="generateError" class="generate-error">{{ generateError }}</div>
+      <div *ngIf="generateSuccess" class="generate-success">
+        ✅ Piano alimentare generato con successo! Vai a <a routerLink="/meals">I Miei Pasti</a> per vederlo.
+      </div>
+    </div>
+  </div>

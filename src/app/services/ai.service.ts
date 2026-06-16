@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of, timer, switchMap, catchError, map, throwError } from 'rxjs';
+import { DietProfile } from '../models/meal-plan.model';
 
 export interface AiMessage {
   role: 'user' | 'assistant';
@@ -269,6 +270,58 @@ Regole:
       gemini.model = config.model;
       this.saveProviders();
     }
+  }
+
+  generateMealPlan(profile: DietProfile, macros: { targetCalories: number; proteinG: number; carbsG: number; fatG: number }): Observable<string> {
+    const categories = profile.meals_per_day === 3
+      ? 'Colazione, Pranzo, Cena'
+      : profile.meals_per_day === 4
+        ? 'Colazione, Spuntino, Pranzo, Cena'
+        : 'Colazione, Spuntino mattutino, Pranzo, Spuntino pomeridiano, Cena';
+
+    const days = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
+
+    const prompt = `Genera un piano alimentare settimanale completo per una persona con questo profilo:
+- Età: ${profile.age} anni, Sesso: ${profile.gender}, Peso: ${profile.weight_kg} kg, Altezza: ${profile.height_cm} cm
+- Livello attività: ${profile.activity_level}
+- Obiettivo: ${profile.goal}
+- Tipo dieta: ${profile.diet_type}
+- Allergie: ${profile.allergies.length > 0 ? profile.allergies.join(', ') : 'Nessuna'}
+- Pasti al giorno: ${profile.meals_per_day} (${categories})
+- Calorie obiettivo: ${macros.targetCalories} kcal/giorno
+- Macronutrienti: Proteine ${macros.proteinG}g, Carboidrati ${macros.carbsG}g, Grassi ${macros.fatG}g
+
+RISPONDI SOLO CON IL JSON, senza markdown, senza testo prima o dopo. Formato:
+
+{
+  "piano": {
+    "${days[0]}": {
+      "Colazione": [
+        {"nome": "nome alimento", "quantita_g": 150, "calorie": 250, "proteine_g": 10, "carboidrati_g": 30, "grassi_g": 12}
+      ],
+      "Pranzo": [
+        {"nome": "...", "quantita_g": 200, "calorie": 450, "proteine_g": 25, "carboidrati_g": 50, "grassi_g": 15}
+      ],
+      "Cena": [
+        {"nome": "...", "quantita_g": 180, "calorie": 380, "proteine_g": 30, "carboidrati_g": 20, "grassi_g": 18}
+      ]
+    },
+    "${days[1]}": { ... },
+    ...per tutti i 7 giorni...
+  }
+}
+
+Regole:
+- Ogni giorno deve avere ${profile.meals_per_day} pasti (${categories})
+- Ogni pasto può avere 1-4 alimenti
+- Rispetta le calorie e i macronutrienti per ogni giorno
+- Varia i piatti tra i giorni
+- Non includere alimenti a cui la persona è allergica
+- Usa alimenti realistici e comuni nella dieta ${profile.diet_type}
+- Le quantità sono in grammi (g)`;
+
+    const messages: AiMessage[] = [{ role: 'user', content: prompt }];
+    return this.chat(messages);
   }
 
   getConfig(): { apiKey: string; model: string } {
