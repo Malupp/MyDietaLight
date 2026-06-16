@@ -88,7 +88,7 @@ export class SettingsPageComponent implements OnInit {
       return {
         url: 'https://openrouter.ai/keys',
         label: 'OpenRouter',
-        hint: 'Accedi a 100+ modelli AI. La key inizia per sk-or-... Piano free e a pagamento disponibili.'
+        hint: 'Accedi a 100+ modelli AI. La key inizia per sk-or-... Piano free e a pagamento disponibili. Consigliamo di usare google/gemma-3-27b-it:free (fare copia e incolla del modello all\'interno del campo)'
       };
     }
     return {
