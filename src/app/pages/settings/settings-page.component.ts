@@ -84,11 +84,11 @@ export class SettingsPageComponent implements OnInit {
   }
 
   getProviderHelp(id: string): { url: string; label: string; hint: string } {
-    if (id === 'gemini') {
+    if (id === 'openrouter') {
       return {
-        url: 'https://aistudio.google.com/apikey',
-        label: 'Google AI Studio',
-        hint: 'Gratuita, 15 richieste/minuto. La key inizia per AIza...'
+        url: 'https://openrouter.ai/keys',
+        label: 'OpenRouter',
+        hint: 'Accedi a 100+ modelli AI. La key inizia per sk-or-... Piano free e a pagamento disponibili.'
       };
     }
     return {

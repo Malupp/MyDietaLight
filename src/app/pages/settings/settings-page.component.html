@@ -59,7 +59,7 @@
             <input
               [type]="showApiKey[p.id] ? 'text' : 'password'"
               [(ngModel)]="p.apiKey"
-              [placeholder]="p.id === 'gemini' ? 'AIza...' : 'gsk_...'"
+              [placeholder]="p.id === 'openrouter' ? 'sk-or-...' : 'gsk_...'"
             />
             <button class="toggle-visibility" (click)="toggleApiKeyVisibility(p.id)">
               {{ showApiKey[p.id] ? 'Nascondi' : 'Mostra' }}
@@ -68,7 +68,7 @@
         </div>
         <div class="field-group">
           <label>Modello</label>
-          <input type="text" [(ngModel)]="p.model" [placeholder]="p.id === 'gemini' ? 'gemini-2.0-flash' : 'llama-3.3-70b-versatile'" />
+          <input type="text" [(ngModel)]="p.model" [placeholder]="p.id === 'openrouter' ? 'google/gemini-2.0-flash-001' : 'llama-3.3-70b-versatile'" />
         </div>
         <div class="provider-help">
           <span>{{ getProviderHelp(p.id).hint }}</span>
@@ -85,9 +85,10 @@
     <div class="info-box">
       <h4>Come funzionano i provider AI?</h4>
       <ul>
-        <li><strong>Gemini</strong> (Google) — Gratuito, 15 richieste/minuto. Modello veloce e preciso per consigli nutrizionali.</li>
         <li><strong>Groq</strong> — Gratuito, 30 richieste/minuto. Molto veloce, usa modelli open-source come Llama.</li>
-        <li>Se configuri entrambi, il sistema prova prima Gemini. Se Gemini non risponde (es. limite raggiunto), passa automaticamente a Groq.</li>
+        <li><strong>OpenRouter</strong> — Accede a 100+ modelli (Gemini, Llama, Claude, GPT...). Piano free disponibile. Ideale come alternativa quando Groq ha limiti.</li>
+        <li>Se configuri entrambi, il sistema prova prima Groq. Se fallisce (es. limite raggiunto), passa automaticamente a OpenRouter.</li>
+        <li>Su errore 429 (limite richieste), il sistema riprova automaticamente fino a 2 volte con attesa crescente prima di passare al provider successivo.</li>
         <li>Senza nessuna API key, puoi comunque cercare alimenti su Open Food Facts nel chatbot.</li>
       </ul>
     </div>

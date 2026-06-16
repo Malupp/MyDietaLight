@@ -45,7 +45,7 @@ ngOnInit(): void {
       role: 'bot',
       text: this.aiService.isConfigured()
         ? 'Ciao! Sono MyDietaLight 🥗\nChiedimi di confrontare alimenti, calcolare dosi o suggerire varianti!'
-        : '👋 Benvenuto in MyDietaLight!\n\nPer usare l\'assistente AI, serve almeno una API key.\n\nVai su ⚙️ Impostazioni nella sidebar per configurare Gemini o Groq.\n\n📋 COME OTTENERE LE KEY:\n\n🟢 GEMINI (Consigliato)\n1. Vai su aistudio.google.com/api-keys\n2. Crea una API key (inizia per AIza...)\n3. Incollala in Impostazioni\n→ Gratis, 15 richieste/minuto\n\n🟣 GROQ (Alternativa veloce)\n1. Vai su console.groq.com/keys\n2. Crea una API key (inizia per gsk_...)\n3. Incollala in Impostazioni\n→ Gratis, 30 richieste/minuto\n\n💡 Comunque posso cercare alimenti su Open Food Facts anche senza API key!',
+        : '👋 Benvenuto in MyDietaLight!\n\nPer usare l\'assistente AI, serve almeno una API key.\n\nVai su ⚙️ Impostazioni nella sidebar per configurare Groq o OpenRouter.\n\n📋 COME OTTENERE LE KEY:\n\n🟣 GROQ\n1. Vai su console.groq.com/keys\n2. Crea una API key (inizia per gsk_...)\n3. Incollala in Impostazioni\n→ Gratis, 30 richieste/minuto\n\n🔵 OPENROUTER\n1. Vai su openrouter.ai/keys\n2. Crea una API key (inizia per sk-or-...)\n3. Incollala in Impostazioni\n→ Accedi a 100+ modelli AI, piano free disponibile\n\n💡 Comunque posso cercare alimenti su Open Food Facts anche senza API key!',
       timestamp: new Date()
     });
   }

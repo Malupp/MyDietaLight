@@ -176,6 +176,7 @@ export class DietProfilePageComponent implements OnInit {
             const day = dayMap[dayName];
             if (!day) continue;
             for (const [category, foods] of Object.entries(categories as GeneratedDayPlan)) {
+              const normalizedCategory = this.normalizeCategory(category);
               for (const food of foods as GeneratedMeal[]) {
                 const foodItem: FoodItem = {
                   id: Math.random().toString(36).substring(2, 9),
@@ -185,9 +186,9 @@ export class DietProfilePageComponent implements OnInit {
                   carbohydrates_g: Math.round((food.carboidrati_g || 0) * 10) / 10,
                   fat_g: Math.round((food.grassi_g || 0) * 10) / 10
                 };
-                const meal: Meal = {
-                  id: Math.random().toString(36).substring(2, 9),
-                  category: category,
+const meal: Meal = {
+                   id: Math.random().toString(36).substring(2, 9),
+                   category: normalizedCategory,
                   foodItem: foodItem,
                   quantity: Math.round(food.quantita_g || 100),
                   unit: 'g'
@@ -235,6 +236,23 @@ export class DietProfilePageComponent implements OnInit {
       }
       return null;
     }
+  }
+
+  private normalizeCategory(cat: string): string {
+    const lower = cat.toLowerCase().trim();
+    if (lower.includes('colazione')) return 'Colazione';
+    if (lower.includes('spuntino') && lower.includes('pomeriggio')) return 'Spuntino pomeridiano';
+    if (lower.includes('spuntino') && lower.includes('mattin')) return 'Spuntino mattutino';
+    if (lower.includes('spuntino') || lower.includes('snack') || lower.includes('merenda')) return 'Spuntino';
+    if (lower.includes('pranzo')) return 'Pranzo';
+    if (lower.includes('cena')) return 'Cena';
+    return cat;
+  }
+
+  private getExpectedCategories(mealsPerDay: number): string[] {
+    if (mealsPerDay === 3) return ['Colazione', 'Pranzo', 'Cena'];
+    if (mealsPerDay === 4) return ['Colazione', 'Spuntino', 'Pranzo', 'Cena'];
+    return ['Colazione', 'Spuntino mattutino', 'Pranzo', 'Spuntino pomeridiano', 'Cena'];
   }
 
   getActivityLabel(value: string): string {

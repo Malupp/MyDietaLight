@@ -31,8 +31,8 @@ Questo documento mappa i diversi agenti (componenti, servizi) della applicazione
 - **AngularFire** per integrazione Firebase ✅
 - **Firebase Firestore** per persistenza cloud (da implementare)
 - **Open Food Facts API** per dati nutrizionali
-- **Gemini AI API** per assistente nutrizionale
-- **Groq AI API** per fallback assistente nutrizionale
+- **Groq AI API** per assistente nutrizionale (fallback)
+- **OpenRouter API** per assistente nutrizionale (provider aggiuntivo)
 - **Netlify** per hosting e deploy ✅
 
 ### Deploy Netlify
@@ -212,7 +212,7 @@ interface DietProfile {
 
 ### AiService
 - **File**: `src/app/services/ai.service.ts`
-- **Scopo**: Wrapper multi-provider AI (Gemini + Groq) con fallback automatico
+- **Scopo**: Wrapper multi-provider AI (Groq + OpenRouter) con fallback automatico e retry su 429
 - **Config**: providers salvati in localStorage (`dietalight_ai_providers`)
 - **Configurazione**: accessibile dalla pagina Impostazioni (/settings)
 - **Metodi**:
@@ -222,6 +222,8 @@ interface DietProfile {
   - `getProviders()`: ProviderConfig[]
   - `updateProvider(id, config)`: aggiorna singolo provider
   - `isConfigured()`: boolean
+  - `generateMealPlan(profile, macros)`: Observable<string>
+- **Retry**: Su errore 429, ritenta fino a 2 volte con backoff (5s, 15s) prima di passare al provider successivo
 
 ### AuthService ✅
 - **File**: `src/app/services/auth.service.ts`
@@ -332,7 +334,7 @@ interface DietProfile {
 - **Contenuto**:
   - Account: avatar, nome, email, logout
   - Aspetto: toggle dark mode con switch
-  - Assistente AI: configurazione provider Gemini e Groq con toggle mostra/nascondi API key
+  - Assistente AI: configurazione provider Groq e OpenRouter con toggle mostra/nascondi API key
   - Spiegazione funzionamento provider, link per ottenere le key
   - Gestione dati: esporta piano (JSON), reset piano
 - **Routing**: /settings (protetto da authGuard)
@@ -437,7 +439,7 @@ Re-render con nuovi dati
 AI Chatbot Flow:
 User types query → FoodFactsApiService.search(terms)
     ↓ switchMap →
-AiService.chat() → Gemini API (fallback → Groq API)
+AiService.chat() → Groq API (fallback → OpenRouter API)
     ↓
  Risposta AI mostrata nella chat
 
@@ -613,6 +615,7 @@ dietalight/
 - **Metodo**: `generateMealPlan(profile, macros)`: Observable<string>
 - **Funzionamento**: Invia profilo utente + obiettivi calorici/macro ad AiService con prompt strutturato JSON
 - **Output**: Piano settimanale con pasti per ogni giorno e categoria, rispettando allergie e tipo dieta
+- **Provider**: Groq (prioritario) → OpenRouter (fallback automatico)
 
 ---
 
